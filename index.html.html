@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>短信通道结算 · 实时核算</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #f5f7fb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+            margin: 0;
+        }
+        .card {
+            max-width: 820px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+            padding: 20px 16px 28px;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0b1a33;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+            margin-bottom: 18px;
+            letter-spacing: -0.3px;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 14px;
+            font-weight: 400;
+            color: #5e6f8d;
+            margin-left: 4px;
+        }
+        .input-grid {
+            background: #f8faff;
+            border-radius: 18px;
+            padding: 16px 14px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #e9edf4;
+        }
+        .row-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 6px;
+            margin-bottom: 12px;
+        }
+        .row-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2a44;
+            min-width: 56px;
+            flex-shrink: 0;
+        }
+        .row-group input {
+            flex: 1 1 120px;
+            padding: 10px 14px;
+            border: 1px solid #d0d8e6;
+            border-radius: 40px;
+            font-size: 16px;
+            background: white;
+            transition: 0.15s;
+            outline: none;
+            min-width: 80px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .row-group input:focus {
+            border-color: #2b6cff;
+            box-shadow: 0 0 0 3px rgba(43, 108, 255, 0.15);
+        }
+        .row-group .hint {
+            font-size: 12px;
+            color: #556b89;
+            padding-left: 2px;
+            white-space: nowrap;
+        }
+        .row-group input:disabled {
+            background: #f0f4fc;
+            color: #1f2a44;
+            cursor: default;
+            opacity: 0.85;
+        }
+        .inline-action {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            gap: 8px;
+        }
+        .btn {
+            border: none;
+            background: #eef2f9;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #1f2a44;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            border: 1px solid transparent;
+            touch-action: manipulation;
+            min-height: 44px;
+            min-width: 44px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .btn-primary {
+            background: #1f2a44;
+            color: white;
+            box-shadow: 0 4px 10px -4px rgba(0, 20, 60, 0.2);
+        }
+        .btn-primary:hover {
+            background: #14203a;
+            transform: scale(0.97);
+        }
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+        .btn-outline {
+            background: white;
+            border-color: #d0d8e6;
+        }
+        .btn-outline:active {
+            background: #f0f4fe;
+            transform: scale(0.96);
+        }
+        .entry-list {
+            margin: 12px 0 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .entry-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 10px 12px 10px 16px;
+            border-radius: 60px;
+            margin-bottom: 6px;
+            border: 1px solid #eef2f8;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+            font-size: 14px;
+            transition: 0.1s;
+            gap: 4px;
+        }
+        .entry-item:active {
+            background: #f5f8ff;
+        }
+        .entry-desc {
+            font-weight: 500;
+            color: #0b1a33;
+            min-width: 80px;
+            word-break: break-word;
+            font-size: 14px;
+            flex: 1 1 auto;
+        }
+        .entry-detail {
+            color: #2d3a5a;
+            background: #f2f6fd;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            flex: 2 1 auto;
+            min-width: 120px;
+        }
+        .entry-detail strong {
+            font-weight: 600;
+            color: #0b1a33;
+        }
+        .entry-remove {
+            background: transparent;
+            border: none;
+            color: #8f9fb9;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            line-height: 1;
+            border-radius: 40px;
+            transition: 0.1s;
+            touch-action: manipulation;
+            min-height: 36px;
+            min-width: 36px;
+        }
+        .entry-remove:active {
+            color: #c42e2e;
+            background: #fff0f0;
+        }
+        .summary-area {
+            background: #f3f7ff;
+            border-radius: 20px;
+            padding: 16px 18px;
+            margin-top: 6px;
+            border: 1px solid #e1e9f5;
+            font-family: 'SF Mono', 'Menlo', monospace;
+        }
+        .summary-area .summary-title {
+            font-weight: 600;
+            color: #0f2340;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 14px;
+            color: #14203a;
+            border-bottom: 1px dashed #dbe2ef;
+            word-break: break-word;
+        }
+        .summary-line:last-child {
+            border-bottom: none;
+        }
+        .summary-line .label {
+            font-weight: 500;
+            color: #2a3b60;
+            flex: 1;
+        }
+        .summary-total {
+            font-size: 17px;
+            font-weight: 700;
+            padding: 8px 0 4px;
+            border-top: 2px solid #b8cbe5;
+            margin-top: 6px;
+            color: #0a1d3a;
+        }
+        .operator-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            background: #fafcff;
+            border-radius: 40px;
+            padding: 10px 16px;
+            margin-top: 8px;
+            border: 1px solid #e3eaf5;
+        }
+        .operator-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            color: #1d2f4a;
+        }
+        .operator-item .tag {
+            background: #e5ecf8;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .operator-item .num {
+            font-weight: 600;
+            min-width: 40px;
+        }
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+            border-top: 1px solid #eaedf4;
+            padding-top: 14px;
+        }
+        .action-bar .btn {
+            flex: 1 1 auto;
+            min-width: 70px;
+        }
+        .empty-state {
+            color: #7287a8;
+            font-size: 14px;
+            text-align: center;
+            padding: 12px 0 6px;
+        }
+        .badge-operator {
+            font-size: 11px;
+            background: #eef3fc;
+            padding: 0 8px;
+            border-radius: 12px;
+            color: #1f3a66;
+        }
+        .footer-note {
+            font-size: 11px;
+            color: #899bb9;
+            text-align: right;
+            margin-top: 4px;
+        }
+        .entry-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .entry-list::-webkit-scrollbar-thumb {
+            background: #c6d4e8;
+            border-radius: 8px;
+        }
+        .live-preview {
+            font-size: 14px;
+            background: #e8f0fe;
+            padding: 8px 14px;
+            border-radius: 60px;
+            margin: 4px 0 0 0;
+            color: #0b2b5a;
+            font-weight: 500;
+            display: inline-block;
+            border: 1px solid #cddefa;
+            width: 100%;
+            text-align: center;
+            min-height: 40px;
+            word-break: break-all;
+        }
+        .preset-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 16px;
+        }
+        .preset-overlay.active {
+            display: flex;
+        }
+        .preset-modal {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 28px;
+            padding: 22px 20px 26px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .preset-modal h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #0b1a33;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .preset-modal h2 .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #8f9fb9;
+            cursor: pointer;
+            padding: 0 8px;
+            min-height: 44px;
+            min-width: 44px;
+            touch-action: manipulation;
+        }
+        .preset-modal h2 .close-btn:active {
+            color: #c42e2e;
+        }
+        .preset-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 14px;
+            padding-right: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .preset-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #f8faff;
+            border-radius: 40px;
+            margin-bottom: 6px;
+            border: 1px solid #e9edf4;
+            transition: 0.15s;
+            flex-wrap: wrap;
+        }
+        .preset-item.highlight {
+            background: #fff3e0;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 2px #ff9800;
+        }
+        .preset-item input {
+            flex: 1 1 100px;
+            padding: 8px 12px;
+            border: 1px solid #d0d8e6;
+            border-radius: 40px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+            min-width: 60px;
+        }
+        .preset-item input:focus {
+            border-color: #2b6cff;
+        }
+        .preset-item .preset-price {
+            width: 80px;
+            flex: 0 0 80px;
+        }
+        .preset-item .preset-del {
+            background: none;
+            border: none;
+            color: #b0c0d8;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            touch-action: manipulation;
+            min-height: 36px;
+            min-width: 36px;
+        }
+        .preset-item .preset-del:active {
+            color: #c42e2e;
+        }
+        .preset-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #eaedf4;
+            padding-top: 14px;
+        }
+        .preset-actions .btn {
+            flex: 1;
+            justify-content: center;
+            min-height: 44px;
+        }
+        .preset-empty {
+            color: #8899bb;
+            text-align: center;
+            padding: 16px 0;
+            font-size: 14px;
+        }
+        .price-match-hint {
+            font-size: 12px;
+            color: #2b6cff;
+            background: #e3edfe;
+            padding: 2px 10px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2a44;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            max-width: 92%;
+            text-align: center;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .toast.warning {
+            background: #c42e2e;
+        }
+        .suggestions-wrapper {
+            position: relative;
+            flex: 1 1 120px;
+            min-width: 80px;
+        }
+        .suggestions-wrapper input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d0d8e6;
+            border-radius: 40px;
+            font-size: 16px;
+            background: white;
+            transition: 0.15s;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .suggestions-wrapper input:focus {
+            border-color: #2b6cff;
+            box-shadow: 0 0 0 3px rgba(43, 108, 255, 0.15);
+        }
+        .suggestions-list {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d0d8e6;
+            border-radius: 16px;
+            max-height: 180px;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            z-index: 100;
+            display: none;
+            padding: 4px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        .suggestions-list.active {
+            display: block;
+        }
+        .suggestions-list .suggestion-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #1f2a44;
+            transition: 0.1s;
+            border-radius: 8px;
+            margin: 0 4px;
+            touch-action: manipulation;
+        }
+        .suggestions-list .suggestion-item:active {
+            background: #e8f0fe;
+        }
+        .suggestions-list .suggestion-item .suggestion-price {
+            float: right;
+            color: #5e6f8d;
+            font-size: 13px;
+        }
+        .suggestions-list .suggestion-item .suggestion-highlight {
+            background: #ffeb3b;
+            font-weight: 600;
+        }
+        .suggestions-list .suggestion-empty {
+            padding: 12px 16px;
+            color: #8899bb;
+            font-size: 14px;
+            text-align: center;
+        }
+        .suggestions-list .suggestion-item.suggestion-active {
+            background: #e8f0fe;
+        }
+        .row-group-desc {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 6px;
+            margin-bottom: 12px;
+        }
+        .row-group-desc label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2a44;
+            min-width: 56px;
+            flex-shrink: 0;
+        }
+        .row-group-desc .suggestions-wrapper {
+            flex: 1 1 140px;
+            min-width: 100px;
+        }
+        .row-group-desc .hint {
+            font-size: 12px;
+            color: #556b89;
+            padding-left: 2px;
+            white-space: nowrap;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 14px 12px 20px; border-radius: 20px; }
+            h1 { font-size: 18px; }
+            .row-group label, .row-group-desc label { min-width: 48px; font-size: 13px; }
+            .row-group input, .suggestions-wrapper input { font-size: 15px; padding: 8px 12px; }
+            .btn { font-size: 13px; padding: 8px 14px; min-height: 40px; }
+            .summary-area { padding: 12px 14px; }
+            .summary-line { font-size: 13px; }
+            .summary-total { font-size: 16px; }
+            .entry-item { padding: 8px 10px; font-size: 13px; }
+            .entry-detail { font-size: 12px; padding: 2px 10px; }
+            .preset-modal { padding: 16px 14px 20px; }
+            .preset-item input { font-size: 14px; padding: 6px 10px; }
+            .operator-item { font-size: 13px; }
+            .live-preview { font-size: 13px; padding: 6px 12px; min-height: 36px; }
+        }
+        @media (max-width: 380px) {
+            .row-group-desc .suggestions-wrapper { flex: 1 1 100%; min-width: 60px; }
+            .row-group .hint { display: none; }
+            .row-group-desc .hint { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="card" id="app">
+    <h1>
+        📊 通道结算 · 实时核算
+        <small>条数自动换算为万条</small>
+    </h1>
+
+    <!-- 输入区域 -->
+    <div class="input-grid">
+        <!-- 描述行 -->
+        <div class="row-group-desc">
+            <label>📝 描述</label>
+            <div class="suggestions-wrapper">
+                <input type="text" id="descInput" placeholder="如：传臻移动视频" value="" autocomplete="off" inputmode="text">
+                <div class="suggestions-list" id="suggestionsList"></div>
+            </div>
+            <span class="hint">自定义文字</span>
+        </div>
+        <div class="row-group">
+            <label>📦 条数</label>
+            <input type="number" id="countInput" placeholder="输入条数" step="1" value="" inputmode="numeric">
+            <span class="hint">实际条数→万条</span>
+        </div>
+        <div class="row-group">
+            <label>💰 单价</label>
+            <input type="text" id="priceInput" placeholder="匹配后自动显示" value="" disabled>
+            <span class="hint">元/条 <span id="matchHint" class="price-match-hint"></span></span>
+        </div>
+        <!-- 实时预览 -->
+        <div id="livePreview" class="live-preview" style="margin-top:6px; background:#f0f4fc; color:#4a6185;">
+            💡 填写描述、条数后自动匹配单价
+        </div>
+        <div class="inline-action" style="margin-top:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button class="btn btn-primary" id="addBtn">➕ 增加</button>
+                <button class="btn btn-outline" id="clearBtn">🗑️ 清空</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button class="btn btn-outline" id="presetBtn">📋 预设</button>
+                <button class="btn btn-outline" id="resetExampleBtn">📄 示例</button>
+                <button class="btn btn-primary" id="copyBtn" style="background:#2b3a5e;">📋 复制</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 条目列表 -->
+    <div class="entry-list" id="entryList">
+        <div class="empty-state">暂无条目，添加后显示</div>
+    </div>
+
+    <!-- 结算结果 (实时更新) -->
+    <div class="summary-area" id="summaryArea">
+        <div class="summary-title">📋 结算明细</div>
+        <div id="summaryLines">
+            <div class="empty-state" style="padding:8px 0;">添加条目后自动生成结算明细</div>
+        </div>
+        <div class="summary-total" id="totalAmount">总金额：0</div>
+        <div class="operator-group" id="operatorGroup">
+            <div class="operator-item"><span class="tag">📱 移动</span><span class="num" id="mobileAmount">0</span></div>
+            <div class="operator-item"><span class="tag">📡 电信</span><span class="num" id="telecomAmount">0</span></div>
+            <div class="operator-item"><span class="tag">📶 联通</span><span class="num" id="unicomAmount">0</span></div>
+        </div>
+        <div class="footer-note">* 根据描述中的「移动/电信/联通」自动归类</div>
+    </div>
+</div>
+
+<!-- 预设管理弹窗 -->
+<div class="preset-overlay" id="presetOverlay">
+    <div class="preset-modal">
+        <h2>
+            <span>📋 预设单价管理</span>
+            <button class="close-btn" id="presetCloseBtn">✕</button>
+        </h2>
+        <div class="preset-list" id="presetList">
+            <!-- 动态渲染 -->
+        </div>
+        <div class="preset-actions">
+            <button class="btn btn-outline" id="presetAddBtn">➕ 新增预设</button>
+            <button class="btn btn-primary" id="presetSaveBtn">💾 保存并关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast 提示 -->
+<div id="toast" class="toast"></div>
+
+<script>
+    (function() {
+        // ---------- 存储 Key ----------
+        const STORAGE_KEY = 'sms_settlement_preset_prices';
+
+        // ---------- 默认预设 ----------
+        const DEFAULT_PRESETS = [
+            { desc: '传臻移动视频', price: 0.084 },
+            { desc: '领道易移动普短', price: 0.05 },
+            { desc: '凌凯移动普短', price: 0.05 },
+            { desc: '梦润移动视频', price: 0.082 },
+            { desc: '大千聚达移动普短', price: 0.055 },
+            { desc: '泡泡云联通普短', price: 0.038 },
+            { desc: '大千聚达电信普短', price: 0.068 },
+            { desc: '朱雀移动普短', price: 0.051 },
+            { desc: '滨礼联通普短', price: 0.045 }
+        ];
+
+        // ---------- 加载预设 (从 localStorage) ----------
+        function loadPresetPrices() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('读取预设存储失败，使用默认值', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+        }
+
+        // ---------- 保存预设 (到 localStorage) ----------
+        function savePresetPrices(presets) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+            } catch (e) {
+                console.warn('保存预设存储失败', e);
+            }
+        }
+
+        // ---------- 状态 ----------
+        let entries = [];
+        let presetPrices = loadPresetPrices();
+
+        // DOM 元素
+        const descInput = document.getElementById('descInput');
+        const countInput = document.getElementById('countInput');
+        const priceInput = document.getElementById('priceInput');
+        const addBtn = document.getElementById('addBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const entryList = document.getElementById('entryList');
+        const summaryLines = document.getElementById('summaryLines');
+        const totalAmount = document.getElementById('totalAmount');
+        const mobileAmount = document.getElementById('mobileAmount');
+        const telecomAmount = document.getElementById('telecomAmount');
+        const unicomAmount = document.getElementById('unicomAmount');
+        const resetExampleBtn = document.getElementById('resetExampleBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const livePreview = document.getElementById('livePreview');
+        const matchHint = document.getElementById('matchHint');
+        const presetBtn = document.getElementById('presetBtn');
+        const presetOverlay = document.getElementById('presetOverlay');
+        const presetCloseBtn = document.getElementById('presetCloseBtn');
+        const presetList = document.getElementById('presetList');
+        const presetAddBtn = document.getElementById('presetAddBtn');
+        const presetSaveBtn = document.getElementById('presetSaveBtn');
+        const toast = document.getElementById('toast');
+        const suggestionsList = document.getElementById('suggestionsList');
+
+        let toastTimer = null;
+        let isSelectingSuggestion = false;
+        let currentMatchedPrice = null;
+
+        // ---------- 辅助函数 ----------
+        function detectOperator(desc) {
+            if (!desc) return '未知';
+            const lower = desc.toLowerCase();
+            if (lower.includes('移动')) return '移动';
+            if (lower.includes('电信')) return '电信';
+            if (lower.includes('联通')) return '联通';
+            return '未知';
+        }
+
+        function formatMoney(val) {
+            if (val === undefined || val === null) return '0';
+            const num = Number(val);
+            if (Number.isInteger(num)) return num.toString();
+            return num.toFixed(2);
+        }
+
+        function formatWan(count) {
+            if (count === undefined || count === null || isNaN(count)) return '0';
+            const wan = count / 10000;
+            if (Number.isInteger(wan)) {
+                return wan.toString();
+            } else {
+                let str = wan.toFixed(1);
+                if (str.endsWith('.0')) str = str.slice(0, -2);
+                return str;
+            }
+        }
+
+        // 格式化单价：保留原始精度，不强制补零
+        function formatPrice(price) {
+            if (price === undefined || price === null || isNaN(price)) return '0';
+            const num = Number(price);
+            if (Number.isInteger(num)) return num.toString();
+            let str = num.toString();
+            if (str.includes('.')) {
+                str = str.replace(/\.?0+$/, '');
+                if (str.endsWith('.')) str = str.slice(0, -1);
+            }
+            return str;
+        }
+
+        function buildLineText(desc, count, price) {
+            const wanStr = formatWan(count);
+            const priceStr = formatPrice(price);
+            const amount = count * price;
+            const amountStr = formatMoney(amount);
+            return `${desc} ${wanStr}w条*${priceStr}=${amountStr}`;
+        }
+
+        function getTodayDateStr() {
+            const now = new Date();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            return `${month}月${day}日`;
+        }
+
+        function matchPreset(desc) {
+            if (!desc) return null;
+            const sorted = [...presetPrices].sort((a, b) => b.desc.length - a.desc.length);
+            for (let p of sorted) {
+                if (desc.includes(p.desc)) {
+                    return p.price;
+                }
+            }
+            return null;
+        }
+
+        function searchPresets(query) {
+            if (!query || query.trim() === '') return [];
+            const q = query.trim().toLowerCase();
+            const results = [];
+            for (let p of presetPrices) {
+                if (p.desc.toLowerCase().includes(q)) {
+                    results.push(p);
+                }
+            }
+            results.sort((a, b) => {
+                const idxA = a.desc.toLowerCase().indexOf(q);
+                const idxB = b.desc.toLowerCase().indexOf(q);
+                if (idxA !== idxB) return idxA - idxB;
+                return a.desc.length - b.desc.length;
+            });
+            return results;
+        }
+
+        function showToast(msg, isWarning = false) {
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toast.classList.remove('show');
+            }
+            toast.textContent = msg;
+            toast.className = 'toast' + (isWarning ? ' warning' : '');
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+                toastTimer = null;
+            }, 2500);
+        }
+
+        function renderSuggestions(query) {
+            const results = searchPresets(query);
+            if (results.length === 0) {
+                suggestionsList.innerHTML = `<div class="suggestion-empty">未找到匹配的预设</div>`;
+                suggestionsList.classList.add('active');
+                return;
+            }
+            let html = '';
+            const q = query.trim().toLowerCase();
+            results.forEach(p => {
+                const lowerDesc = p.desc.toLowerCase();
+                const idx = lowerDesc.indexOf(q);
+                let displayDesc = p.desc;
+                if (idx !== -1) {
+                    const before = p.desc.substring(0, idx);
+                    const match = p.desc.substring(idx, idx + q.length);
+                    const after = p.desc.substring(idx + q.length);
+                    displayDesc = `${before}<span class="suggestion-highlight">${match}</span>${after}`;
+                }
+                html += `
+                    <div class="suggestion-item" data-desc="${escapeHtml(p.desc)}" data-price="${p.price}">
+                        ${displayDesc}
+                        <span class="suggestion-price">${formatPrice(p.price)}</span>
+                    </div>
+                `;
+            });
+            suggestionsList.innerHTML = html;
+            suggestionsList.classList.add('active');
+
+            suggestionsList.querySelectorAll('.suggestion-item').forEach(item => {
+                item.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    selectSuggestion(this);
+                });
+                item.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    selectSuggestion(this);
+                });
+            });
+        }
+
+        function selectSuggestion(item) {
+            const desc = item.dataset.desc;
+            const price = parseFloat(item.dataset.price);
+            isSelectingSuggestion = true;
+            descInput.value = desc;
+            suggestionsList.classList.remove('active');
+            currentMatchedPrice = price;
+            priceInput.value = formatPrice(price);
+            matchHint.textContent = `✅ 匹配预设单价 ${formatPrice(price)}`;
+            updateLivePreview();
+            descInput.focus();
+            descInput.setSelectionRange(desc.length, desc.length);
+            isSelectingSuggestion = false;
+        }
+
+        function hideSuggestions() {
+            suggestionsList.classList.remove('active');
+        }
+
+        function autoFillPriceFromDesc() {
+            const desc = descInput.value.trim();
+            if (!desc) {
+                matchHint.textContent = '';
+                priceInput.value = '';
+                currentMatchedPrice = null;
+                return;
+            }
+            const matched = matchPreset(desc);
+            if (matched !== null) {
+                currentMatchedPrice = matched;
+                priceInput.value = formatPrice(matched);
+                matchHint.textContent = `✅ 匹配预设单价 ${formatPrice(matched)}`;
+                updateLivePreview();
+            } else {
+                currentMatchedPrice = null;
+                priceInput.value = '';
+                matchHint.textContent = '⚠️ 未匹配预设';
+                updateLivePreview();
+            }
+        }
+
+        function updateLivePreview() {
+            const desc = descInput.value.trim() || '描述';
+            const countRaw = countInput.value.trim();
+            const price = currentMatchedPrice;
+            const count = parseFloat(countRaw);
+            if (countRaw === '' || isNaN(count) || count <= 0 || price === null || price <= 0) {
+                livePreview.textContent = '💡 填写描述、条数后自动匹配单价，实时预览';
+                livePreview.style.background = '#f0f4fc';
+                livePreview.style.color = '#4a6185';
+                return;
+            }
+            const previewText = buildLineText(desc, count, price);
+            livePreview.textContent = `💡 ${previewText}`;
+            livePreview.style.background = '#e8f0fe';
+            livePreview.style.color = '#0b2b5a';
+        }
+
+        // ---------- 核心：实时更新结算明细 ----------
+        function refreshSummary() {
+            if (entries.length === 0) {
+                summaryLines.innerHTML = `<div class="empty-state" style="padding:8px 0;">添加条目后自动生成结算明细</div>`;
+                totalAmount.textContent = '总金额：0';
+                mobileAmount.textContent = '0';
+                telecomAmount.textContent = '0';
+                unicomAmount.textContent = '0';
+                return;
+            }
+
+            let lines = [];
+            let total = 0;
+            let mobileTotal = 0, telecomTotal = 0, unicomTotal = 0;
+
+            entries.forEach((entry) => {
+                const amount = entry.count * entry.price;
+                const operator = entry.operator || detectOperator(entry.desc);
+                const desc = entry.desc || '未命名';
+                const lineText = buildLineText(desc, entry.count, entry.price);
+                lines.push({ text: lineText, amount, operator });
+                total += amount;
+                if (operator === '移动') mobileTotal += amount;
+                else if (operator === '电信') telecomTotal += amount;
+                else if (operator === '联通') unicomTotal += amount;
+            });
+
+            let summaryHtml = '';
+            lines.forEach((item, index) => {
+                const num = index + 1;
+                summaryHtml += `
+                    <div class="summary-line">
+                        <span class="label">${num}、${escapeHtml(item.text)}</span>
+                    </div>
+                `;
+            });
+
+            summaryLines.innerHTML = summaryHtml;
+            totalAmount.textContent = `总金额：${formatMoney(total)}`;
+            mobileAmount.textContent = formatMoney(mobileTotal);
+            telecomAmount.textContent = formatMoney(telecomTotal);
+            unicomAmount.textContent = formatMoney(unicomTotal);
+        }
+
+        function renderEntriesAndSummary() {
+            if (entries.length === 0) {
+                entryList.innerHTML = `<div class="empty-state">暂无条目，添加后显示</div>`;
+            } else {
+                let html = '';
+                entries.forEach((entry, idx) => {
+                    const operator = entry.operator || detectOperator(entry.desc);
+                    const displayLine = buildLineText(entry.desc, entry.count, entry.price);
+                    html += `
+                        <div class="entry-item">
+                            <span class="entry-desc">${escapeHtml(entry.desc)}</span>
+                            <span class="entry-detail">
+                                <strong>${displayLine}</strong>
+                                <span class="badge-operator">${operator}</span>
+                            </span>
+                            <button class="entry-remove" data-index="${idx}">✕</button>
+                        </div>
+                    `;
+                });
+                entryList.innerHTML = html;
+
+                document.querySelectorAll('.entry-remove').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const idx = parseInt(this.dataset.index, 10);
+                        if (!isNaN(idx) && idx >= 0 && idx < entries.length) {
+                            entries.splice(idx, 1);
+                            renderEntriesAndSummary();
+                        }
+                    });
+                    btn.addEventListener('touchstart', function(e) {
+                        e.preventDefault();
+                        const idx = parseInt(this.dataset.index, 10);
+                        if (!isNaN(idx) && idx >= 0 && idx < entries.length) {
+                            entries.splice(idx, 1);
+                            renderEntriesAndSummary();
+                        }
+                    });
+                });
+            }
+            refreshSummary();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        function addEntry() {
+            let desc = descInput.value.trim();
+            if (!desc) {
+                showToast('⚠️ 请输入描述文字', true);
+                descInput.focus();
+                return;
+            }
+            const countRaw = countInput.value.trim();
+            const price = currentMatchedPrice;
+            if (countRaw === '' || isNaN(parseFloat(countRaw)) || parseFloat(countRaw) <= 0 || !Number.isInteger(parseFloat(countRaw))) {
+                showToast('⚠️ 请输入有效的条数 (正整数)', true);
+                countInput.focus();
+                return;
+            }
+            if (price === null || price <= 0) {
+                showToast('⚠️ 请先输入描述以匹配单价', true);
+                descInput.focus();
+                return;
+            }
+            const count = parseFloat(countRaw);
+            const operator = detectOperator(desc);
+
+            entries.push({ desc, count, price, operator });
+            renderEntriesAndSummary();
+            updateLivePreview();
+            countInput.value = '';
+            descInput.focus();
+            descInput.select();
+            hideSuggestions();
+            showToast('✅ 已添加条目');
+        }
+
+        function clearAll() {
+            if (entries.length === 0) return;
+            if (confirm('确定清空所有条目吗？')) {
+                entries = [];
+                renderEntriesAndSummary();
+                updateLivePreview();
+                hideSuggestions();
+                showToast('✅ 已清空所有条目');
+            }
+        }
+
+        function loadExample() {
+            entries = [
+                { desc: '传臻移动视频', count: 86000, price: 0.084, operator: '移动' },
+                { desc: '领道易移动普短', count: 33000, price: 0.05, operator: '移动' }
+            ];
+            renderEntriesAndSummary();
+            if (entries.length > 0) {
+                descInput.value = entries[0].desc;
+                autoFillPriceFromDesc();
+            }
+            updateLivePreview();
+            showToast('✅ 已加载2条示例数据');
+            hideSuggestions();
+        }
+
+        // ---------- 复制功能：兼容移动端 ----------
+        function copySummaryText() {
+            if (entries.length === 0) {
+                showToast('⚠️ 暂无条目，请先添加数据', true);
+                return;
+            }
+            refreshSummary();
+            const dateStr = getTodayDateStr();
+            let text = `${dateStr}通道消耗\n\n`;
+            let lines = [];
+            let total = 0;
+            let mobileTotal = 0, telecomTotal = 0, unicomTotal = 0;
+
+            entries.forEach((entry, idx) => {
+                const amount = entry.count * entry.price;
+                const operator = entry.operator || detectOperator(entry.desc);
+                const desc = entry.desc || '未命名';
+                const line = `${idx+1}、${buildLineText(desc, entry.count, entry.price)}`;
+                lines.push(line);
+                total += amount;
+                if (operator === '移动') mobileTotal += amount;
+                else if (operator === '电信') telecomTotal += amount;
+                else if (operator === '联通') unicomTotal += amount;
+            });
+
+            text += lines.join('\n');
+            text += `\n\n总金额：${formatMoney(total)}`;
+            text += `\n\n移动金额：${formatMoney(mobileTotal)}`;
+            text += `\n电信金额：${formatMoney(telecomTotal)}`;
+            text += `\n联通金额：${formatMoney(unicomTotal)}`;
+
+            // 移动端兼容复制方案
+            copyToClipboard(text);
+        }
+
+        function copyToClipboard(text) {
+            // 方案1: 使用 Clipboard API (支持 HTTPS 环境)
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('✅ 结算文本已复制');
+                }).catch(() => {
+                    // 如果 Clipboard API 失败，降级到方案2
+                    fallbackCopy(text);
+                });
+                return;
+            }
+
+            // 方案2: 使用 execCommand (兼容旧版浏览器和部分移动端)
+            fallbackCopy(text);
+        }
+
+        function fallbackCopy(text) {
+            // 创建一个临时的 textarea 元素
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.top = '-9999px';
+            textarea.style.width = '1px';
+            textarea.style.height = '1px';
+            textarea.style.padding = '0';
+            textarea.style.border = 'none';
+            textarea.style.outline = 'none';
+            textarea.style.boxShadow = 'none';
+            textarea.style.background = 'transparent';
+            textarea.setAttribute('readonly', 'true');
+            document.body.appendChild(textarea);
+
+            // 选择文本
+            textarea.select();
+            textarea.setSelectionRange(0, text.length);
+
+            let success = false;
+            try {
+                success = document.execCommand('copy');
+            } catch (e) {
+                console.warn('execCommand copy failed:', e);
+            }
+
+            document.body.removeChild(textarea);
+
+            if (success) {
+                showToast('✅ 结算文本已复制');
+            } else {
+                // 如果复制失败，提示用户手动复制
+                showToast('⚠️ 复制失败，请长按选择文本复制', true);
+                // 额外显示文本供用户手动复制
+                const fallbackDiv = document.createElement('div');
+                fallbackDiv.style.position = 'fixed';
+                fallbackDiv.style.left = '0';
+                fallbackDiv.style.right = '0';
+                fallbackDiv.style.bottom = '80px';
+                fallbackDiv.style.background = 'white';
+                fallbackDiv.style.padding = '16px';
+                fallbackDiv.style.borderRadius = '12px';
+                fallbackDiv.style.boxShadow = '0 8px 32px rgba(0,0,0,0.2)';
+                fallbackDiv.style.zIndex = '1001';
+                fallbackDiv.style.maxHeight = '200px';
+                fallbackDiv.style.overflowY = 'auto';
+                fallbackDiv.style.margin = '0 16px';
+                fallbackDiv.style.fontSize = '13px';
+                fallbackDiv.style.border = '1px solid #e9edf4';
+                fallbackDiv.textContent = text;
+                fallbackDiv.contentEditable = true;
+                document.body.appendChild(fallbackDiv);
+
+                setTimeout(() => {
+                    if (fallbackDiv.parentNode) {
+                        document.body.removeChild(fallbackDiv);
+                    }
+                }, 10000);
+            }
+        }
+
+        // ---------- 预设管理 (带存储) ----------
+        function findDuplicateDesc(desc, excludeIndex = -1) {
+            if (!desc) return -1;
+            for (let i = 0; i < presetPrices.length; i++) {
+                if (i === excludeIndex) continue;
+                if (presetPrices[i].desc === desc) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        function savePresetAndPersist() {
+            savePresetPrices(presetPrices);
+        }
+
+        function renderPresetList(highlightIndex = -1) {
+            if (presetPrices.length === 0) {
+                presetList.innerHTML = `<div class="preset-empty">暂无预设，点击下方新增</div>`;
+                return;
+            }
+            let html = '';
+            presetPrices.forEach((p, idx) => {
+                const highlightClass = (idx === highlightIndex) ? ' highlight' : '';
+                html += `
+                    <div class="preset-item${highlightClass}" data-preset-index="${idx}">
+                        <input type="text" class="preset-desc-input" value="${escapeHtml(p.desc)}" placeholder="匹配关键词" data-index="${idx}" inputmode="text">
+                        <input type="number" class="preset-price-input" value="${p.price}" step="0.001" placeholder="单价" data-index="${idx}" style="width:80px; flex:0 0 80px;" inputmode="decimal">
+                        <button class="preset-del" data-index="${idx}">✕</button>
+                    </div>
+                `;
+            });
+            presetList.innerHTML = html;
+
+            presetList.querySelectorAll('.preset-del').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index, 10);
+                    if (!isNaN(idx) && idx >= 0 && idx < presetPrices.length) {
+                        presetPrices.splice(idx, 1);
+                        savePresetAndPersist();
+                        renderPresetList();
+                    }
+                });
+                btn.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    const idx = parseInt(this.dataset.index, 10);
+                    if (!isNaN(idx) && idx >= 0 && idx < presetPrices.length) {
+                        presetPrices.splice(idx, 1);
+                        savePresetAndPersist();
+                        renderPresetList();
+                    }
+                });
+            });
+
+            presetList.querySelectorAll('.preset-desc-input').forEach(inp => {
+                inp.addEventListener('change', function() {
+                    handlePresetDescChange(this);
+                });
+                inp.addEventListener('blur', function() {
+                    handlePresetDescChange(this);
+                });
+                inp.addEventListener('input', function() {
+                    const idx = parseInt(this.dataset.index, 10);
+                    if (!isNaN(idx) && idx >= 0 && idx < presetPrices.length) {
+                        const val = this.value.trim();
+                        const parentItem = this.closest('.preset-item');
+                        if (val) {
+                            const dupIdx = findDuplicateDesc(val, idx);
+                            if (dupIdx !== -1) {
+                                parentItem.style.borderColor = '#ff9800';
+                                parentItem.style.background = '#fff3e0';
+                            } else {
+                                parentItem.style.borderColor = '#e9edf4';
+                                parentItem.style.background = '#f8faff';
+                            }
+                        } else {
+                            parentItem.style.borderColor = '#e9edf4';
+                            parentItem.style.background = '#f8faff';
+                        }
+                    }
+                });
+            });
+
+            presetList.querySelectorAll('.preset-price-input').forEach(inp => {
+                inp.addEventListener('change', function() {
+                    const idx = parseInt(this.dataset.index, 10);
+                    if (!isNaN(idx) && idx >= 0 && idx < presetPrices.length) {
+                        const val = parseFloat(this.value);
+                        if (!isNaN(val) && val > 0) {
+                            presetPrices[idx].price = val;
+                            savePresetAndPersist();
+                        } else {
+                            showToast('⚠️ 请输入有效的单价 (大于0)', true);
+                            this.value = presetPrices[idx].price;
+                        }
+                    }
+                });
+            });
+
+            if (highlightIndex >= 0 && highlightIndex < presetPrices.length) {
+                setTimeout(() => {
+                    const items = presetList.querySelectorAll('.preset-item');
+                    if (items[highlightIndex]) {
+                        items[highlightIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 150);
+            }
+        }
+
+        function handlePresetDescChange(inp) {
+            const idx = parseInt(inp.dataset.index, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < presetPrices.length) {
+                const newDesc = inp.value.trim();
+                if (!newDesc) {
+                    showToast('⚠️ 预设关键词不能为空', true);
+                    inp.value = presetPrices[idx].desc;
+                    return;
+                }
+                const dupIdx = findDuplicateDesc(newDesc, idx);
+                if (dupIdx !== -1) {
+                    showToast(`⚠️ 已存在重复预设: "${newDesc}"`, true);
+                    inp.value = presetPrices[idx].desc;
+                    renderPresetList(dupIdx);
+                    setTimeout(() => {
+                        const items = presetList.querySelectorAll('.preset-item');
+                        if (items[dupIdx]) {
+                            items[dupIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            const input = items[dupIdx].querySelector('.preset-desc-input');
+                            if (input) { input.focus(); input.select(); }
+                        }
+                    }, 100);
+                    return;
+                }
+                presetPrices[idx].desc = newDesc;
+                savePresetAndPersist();
+                renderPresetList();
+            }
+        }
+
+        function openPreset() {
+            renderPresetList();
+            presetOverlay.classList.add('active');
+            hideSuggestions();
+        }
+
+        function closePreset() {
+            presetOverlay.classList.remove('active');
+            savePresetAndPersist();
+            autoFillPriceFromDesc();
+            updateLivePreview();
+        }
+
+        function addPresetItem() {
+            const newDesc = '新预设';
+            const dupIdx = findDuplicateDesc(newDesc);
+            if (dupIdx !== -1) {
+                showToast(`⚠️ 已存在预设 "${newDesc}"，请修改名称`, true);
+                renderPresetList(dupIdx);
+                setTimeout(() => {
+                    const items = presetList.querySelectorAll('.preset-item');
+                    if (items[dupIdx]) {
+                        items[dupIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        const input = items[dupIdx].querySelector('.preset-desc-input');
+                        if (input) { input.focus(); input.select(); }
+                    }
+                }, 100);
+                return;
+            }
+            presetPrices.push({ desc: '', price: 0.05 });
+            const newIdx = presetPrices.length - 1;
+            renderPresetList();
+            savePresetAndPersist();
+            setTimeout(() => {
+                const items = presetList.querySelectorAll('.preset-item');
+                if (items[newIdx]) {
+                    items[newIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const input = items[newIdx].querySelector('.preset-desc-input');
+                    if (input) {
+                        input.value = '';
+                        input.focus();
+                        input.dispatchEvent(new Event('input'));
+                    }
+                    const priceInputEl = items[newIdx].querySelector('.preset-price-input');
+                    if (priceInputEl) {
+                        priceInputEl.value = '';
+                    }
+                }
+            }, 100);
+        }
+
+        // ---------- 事件绑定 ----------
+        addBtn.addEventListener('click', addEntry);
+        clearBtn.addEventListener('click', clearAll);
+        resetExampleBtn.addEventListener('click', loadExample);
+        copyBtn.addEventListener('click', copySummaryText);
+        // 移动端 touch 事件支持
+        copyBtn.addEventListener('touchstart', function(e) {
+            // 防止触发两次
+            if (!e.target.closest('.btn')) return;
+        });
+
+        presetBtn.addEventListener('click', openPreset);
+        presetCloseBtn.addEventListener('click', closePreset);
+        presetAddBtn.addEventListener('click', addPresetItem);
+        presetSaveBtn.addEventListener('click', closePreset);
+
+        presetOverlay.addEventListener('click', function(e) {
+            if (e.target === this) closePreset();
+        });
+
+        descInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val.length > 0) {
+                renderSuggestions(val);
+            } else {
+                hideSuggestions();
+            }
+            autoFillPriceFromDesc();
+            updateLivePreview();
+        });
+
+        descInput.addEventListener('blur', function() {
+            setTimeout(() => {
+                if (!isSelectingSuggestion) {
+                    hideSuggestions();
+                }
+            }, 200);
+        });
+
+        descInput.addEventListener('focus', function() {
+            const val = this.value.trim();
+            if (val.length > 0) {
+                renderSuggestions(val);
+            }
+        });
+
+        descInput.addEventListener('keydown', function(e) {
+            const items = suggestionsList.querySelectorAll('.suggestion-item');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                let currentIdx = -1;
+                items.forEach((item, idx) => {
+                    if (item.classList.contains('suggestion-active')) {
+                        currentIdx = idx;
+                        item.classList.remove('suggestion-active');
+                    }
+                });
+                let newIdx = currentIdx;
+                if (e.key === 'ArrowDown') {
+                    newIdx = currentIdx < items.length - 1 ? currentIdx + 1 : 0;
+                } else {
+                    newIdx = currentIdx > 0 ? currentIdx - 1 : items.length - 1;
+                }
+                items[newIdx].classList.add('suggestion-active');
+                items[newIdx].scrollIntoView({ block: 'nearest' });
+            }
+
+            if (e.key === 'Enter') {
+                const activeItem = suggestionsList.querySelector('.suggestion-item.suggestion-active');
+                if (activeItem) {
+                    e.preventDefault();
+                    selectSuggestion(activeItem);
+                }
+            }
+
+            if (e.key === 'Escape') {
+                hideSuggestions();
+            }
+        });
+
+        countInput.addEventListener('input', function() {
+            updateLivePreview();
+        });
+
+        [descInput, countInput].forEach(input => {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    if (suggestionsList.classList.contains('active') && suggestionsList.querySelector('.suggestion-item.suggestion-active')) {
+                        return;
+                    }
+                    e.preventDefault();
+                    addEntry();
+                }
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.suggestions-wrapper')) {
+                hideSuggestions();
+            }
+        });
+
+        updateLivePreview();
+        renderEntriesAndSummary();
+        setTimeout(() => {
+            autoFillPriceFromDesc();
+        }, 50);
+
+        window.addEventListener('beforeunload', function() {
+            savePresetAndPersist();
+        });
+    })();
+</script>
+</body>
+</html>
